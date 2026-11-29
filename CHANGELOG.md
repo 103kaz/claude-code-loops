@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.8
+
+- When the project has no `.claude/verify.sh`, the pre-push hook's block message says so and names `/code-guard:setup-verify` (or `/code-loops:init-verify` without code-guard). With the file present the message is unchanged.
+- The review loop's report starts with a verification status line ("done", "not done" with the skill that creates `.claude/verify.sh`, or "left to code-guard"), so a skipped verification is no longer only a detail further down.
+
 ## 0.3.7
 
 - The pre-push hook section of the README is shorter; the rules for the grace after a block are in the comment at the top of `hooks/pre-push-review.sh`. No behaviour change.
