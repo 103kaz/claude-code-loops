@@ -148,6 +148,7 @@ judge() {
       return 0
     fi
     asked_again=1
+    [ -e "$top/.claude/verify.sh" ] || no_verify=1
     return 1
   fi
 
@@ -182,6 +183,7 @@ judge() {
   fi
   printf '%s %s' "$head" "$lines" >"$last" 2>/dev/null
   find "$state_dir" -type f -mtime +30 -delete 2>/dev/null
+  [ -e "$top/.claude/verify.sh" ] || no_verify=1
   # Commits on top of a block that the review loop has not followed: the block goes on.
   if [ "$followed" = 1 ]; then asked_again=1; else first_ask=1; fi
   return 1
@@ -293,6 +295,9 @@ Blocked once: this commit has not been through the review loop.
 Run /code-loops:review-loop on the branch, fix what it finds, then run the same git push again.
 If the loop leaves changes uncommitted, tell the user to commit them first; in this session, the same push of those commits on top of this one then goes through once.
 EOF
+  fi
+  if [ "${no_verify:-0}" = 1 ]; then
+    echo "There is no .claude/verify.sh, so nothing is verified. Create it with /code-guard:setup-verify (or /code-loops:init-verify without code-guard)." >&2
   fi
   exit 2
 fi

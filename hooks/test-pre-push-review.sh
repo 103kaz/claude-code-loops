@@ -302,4 +302,12 @@ NOJQ=1 check 0 "$repo" 'git push origin x'
 new_head i
 NOJQ=1 check 2 "$work" "git -C \"$repo\" push"
 NOJQ=1 check 0 "$repo" "git commit -m 'note git push hook'"
+
+# The block's message says when .claude/verify.sh is missing, and says nothing about it when it exists.
+block_text() { jq -n --arg cwd "$repo" --arg c 'git push origin v' '{cwd:$cwd,tool_input:{command:$c}}' | { "$hook" >/dev/null; } 2>&1; }
+new_head v1
+if block_text | grep -q 'no .claude/verify.sh'; then echo "ok   missing verify.sh is mentioned"; else echo "FAIL missing verify.sh is mentioned"; fail=1; fi
+mkdir -p "$repo/.claude" && : >"$repo/.claude/verify.sh"
+new_head v2
+if block_text | grep -q 'verify.sh'; then echo "FAIL verify.sh present, message mentions it"; fail=1; else echo "ok   present verify.sh adds nothing"; fi
 exit $fail
